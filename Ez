@@ -1,0 +1,308 @@
+--// RAUSENIA BRAINROT SPAWNER ULTRA CINEMATIC MAX EFFECT
+
+local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local SoundService = game:GetService("SoundService")
+
+local player = Players.LocalPlayer
+
+--== TOGGLE PANEL ==
+local toggleGui = Instance.new("ScreenGui")
+toggleGui.Name = "RAUSENIA_Toggle"
+toggleGui.ResetOnSpawn = false
+toggleGui.Parent = game.CoreGui
+
+local toggleBtn = Instance.new("TextButton")
+toggleBtn.Parent = toggleGui
+toggleBtn.Size = UDim2.new(0,60,0,60)
+toggleBtn.Position = UDim2.new(0,20,0.5,-30)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(50,0,100)
+toggleBtn.Text = "⚙️"
+toggleBtn.Font = Enum.Font.GothamBold
+toggleBtn.TextSize = 28
+toggleBtn.TextColor3 = Color3.new(1,1,1)
+toggleBtn.Active = true
+toggleBtn.Draggable = true
+Instance.new("UICorner", toggleBtn).CornerRadius = UDim.new(0,14)
+
+local stroke = Instance.new("UIStroke", toggleBtn)
+stroke.Thickness = 3
+
+spawn(function()
+	local hue = 0
+	while true do
+		hue = (hue + 1) % 360
+		stroke.Color = Color3.fromHSV(hue/360,0.9,1)
+		wait(0.02)
+	end
+end)
+
+for i=1,10 do
+	local p = Instance.new("Frame")
+	p.Size = UDim2.new(0,6,0,6)
+	p.BackgroundColor3 = Color3.fromRGB(255,255,255)
+	p.BackgroundTransparency = 0.6
+	Instance.new("UICorner", p).CornerRadius = UDim.new(0,3)
+	p.Position = UDim2.new(math.random(),0,math.random(),0)
+	p.Parent = toggleBtn
+	TweenService:Create(p, TweenInfo.new(1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, -1, true), {Position=UDim2.new(math.random(),0,math.random(),0)}):Play()
+end
+
+--== BRAINROT GUI ==
+local brainrotGui
+local opened = false
+
+local function createBrainrotGui()
+	if brainrotGui then return end
+	brainrotGui = Instance.new("ScreenGui")
+	brainrotGui.Name = "Brainrot_UI_NEW"
+	brainrotGui.ResetOnSpawn = false
+	brainrotGui.Parent = game.CoreGui
+
+	local main = Instance.new("Frame")
+	main.Size = UDim2.new(0,120,0,90)
+	main.Position = UDim2.new(0.5,-165,0.5,-140)
+	main.BackgroundColor3 = Color3.fromRGB(25,25,25)
+	main.Active = true
+	main.Draggable = true
+	main.Parent = brainrotGui
+	Instance.new("UICorner", main).CornerRadius = UDim.new(0,20)
+
+	-- Background rainbow + wave effect
+	local gradient = Instance.new("UIGradient", main)
+	gradient.Color = ColorSequence.new{
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(255,0,0)),
+		ColorSequenceKeypoint.new(0.2, Color3.fromRGB(255,255,0)),
+		ColorSequenceKeypoint.new(0.4, Color3.fromRGB(0,255,0)),
+		ColorSequenceKeypoint.new(0.6, Color3.fromRGB(0,255,255)),
+		ColorSequenceKeypoint.new(0.8, Color3.fromRGB(0,0,255)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(255,0,255))
+	}
+	gradient.Rotation = 0
+
+	RunService.RenderStepped:Connect(function()
+		gradient.Rotation = (gradient.Rotation + 0.7) % 360
+	end)
+
+	-- Glow stroke
+	local mainStroke = Instance.new("UIStroke", main)
+	mainStroke.Thickness = 3
+	mainStroke.Transparency = 0.4
+	mainStroke.Color = Color3.fromRGB(255,255,255)
+
+	-- Open animation bounce
+	TweenService:Create(main, TweenInfo.new(0.5, Enum.EasingStyle.Elastic, Enum.EasingDirection.Out), {Size=UDim2.new(0,330,0,280)}):Play()
+
+	-- Background particles (comet + spark)
+	spawn(function()
+		while true do
+			local spark = Instance.new("Frame")
+			spark.Size = UDim2.new(0,4,0,4)
+			spark.BackgroundColor3 = Color3.fromRGB(255,255,255)
+			spark.BackgroundTransparency = 0.7
+			Instance.new("UICorner", spark).CornerRadius = UDim.new(0,2)
+			spark.Position = UDim2.new(math.random(),0,0,0)
+			spark.Parent = main
+			TweenService:Create(spark, TweenInfo.new(math.random(2,4), Enum.EasingStyle.Linear), {Position=UDim2.new(math.random(),0,1,0)}):Play()
+			game.Debris:AddItem(spark,4)
+			wait(0.1)
+		end
+	end)
+
+	-- Title with rainbow glow
+	local title = Instance.new("TextLabel")
+	title.Parent = main
+	title.Size = UDim2.new(1,-40,0,40)
+	title.Position = UDim2.new(0,0,0,0)
+	title.BackgroundTransparency = 1
+	title.Text = "Brainrot Spawner"
+	title.Font = Enum.Font.GothamBold
+	title.TextSize = 24
+	title.TextStrokeTransparency = 0
+	title.TextStrokeColor3 = Color3.fromRGB(150,150,255)
+
+	spawn(function()
+		local h = 0
+		while true do
+			h = (h + 1) % 360
+			title.TextColor3 = Color3.fromHSV(h/360,0.9,1)
+			wait(0.02)
+		end
+	end)
+
+	-- Close button
+	local close = Instance.new("TextButton")
+	close.Parent = main
+	close.Size = UDim2.new(0,35,0,35)
+	close.Position = UDim2.new(1,-40,0,5)
+	close.BackgroundColor3 = Color3.fromRGB(200,60,60)
+	close.Text = "X"
+	close.Font = Enum.Font.GothamBold
+	close.TextSize = 18
+	close.TextColor3 = Color3.new(1,1,1)
+	Instance.new("UICorner", close).CornerRadius = UDim.new(0,12)
+	close.MouseButton1Click:Connect(function()
+		main.Visible = false
+		opened = false
+	end)
+
+	-- Textboxes
+	local function createTextBox(posY, default, color)
+		local tb = Instance.new("TextBox")
+		tb.Parent = main
+		tb.Size = UDim2.new(0.9,0,0,35)
+		tb.Position = UDim2.new(0.05,0,0,posY)
+		tb.BackgroundColor3 = Color3.fromRGB(35,35,35)
+		tb.Text = default
+		tb.Font = Enum.Font.Gotham
+		tb.TextSize = 14
+		tb.TextColor3 = color
+		Instance.new("UICorner", tb).CornerRadius = UDim.new(0,10)
+		local stroke = Instance.new("UIStroke", tb)
+		stroke.Thickness = 1
+		stroke.Color = Color3.fromRGB(150,100,255)
+		return tb
+	end
+
+	local brainrot = createTextBox(55,"Strawberry Elephant",Color3.new(1,1,1))
+	local mutation = createTextBox(100,"Mutation",Color3.fromRGB(200,200,200))
+	local traitsBox = createTextBox(145,"Traits (optional)",Color3.fromRGB(200,200,200))
+
+	local function getTraits()
+		local folder = player:FindFirstChild("Traits")
+		local list = {}
+		if folder then
+			for _, t in ipairs(folder:GetChildren()) do
+				table.insert(list,t.Name)
+			end
+		end
+		return table.concat(list,",")
+	end
+	traitsBox.Focused:Connect(function()
+		if traitsBox.Text=="Traits (optional)" then
+			traitsBox.Text = getTraits()
+		end
+	end)
+
+	-- SPAWN function
+	local function startEvent(name)
+		local rf = ReplicatedStorage.Packages.Net:FindFirstChild("RF/AdminService/StartEvent")
+		if rf then pcall(function() rf:InvokeServer(name) end) end
+	end
+	local function spawnOnce()
+		pcall(function()
+			local mutationFinal = (mutation.Text=="Mutation" and "") or mutation.Text
+			local traitsFinal = (traitsBox.Text=="Traits (optional)" or traitsBox.Text=="") and getTraits() or traitsBox.Text
+			local args = {[1]=brainrot.Text,[2]=mutationFinal,[3]=traitsFinal}
+			local rf = ReplicatedStorage.Packages.Net:FindFirstChild("RF/AdminService/SpawnBrainrot")
+			if rf then rf:InvokeServer(unpack(args)) end
+			startEvent(brainrot.Text)
+		end)
+	end
+
+	-- LOOP toggle
+	local looping = false
+	local loopBtn = Instance.new("TextButton")
+	loopBtn.Parent = main
+	loopBtn.Size = UDim2.new(0.42,0,0,35)
+	loopBtn.Position = UDim2.new(0.05,0,0,195)
+	loopBtn.BackgroundColor3 = Color3.fromRGB(70,70,90)
+	loopBtn.Text = "Loop: OFF"
+	loopBtn.Font = Enum.Font.Gotham
+	loopBtn.TextSize = 14
+	loopBtn.TextColor3 = Color3.new(1,1,1)
+	Instance.new("UICorner", loopBtn).CornerRadius = UDim.new(0,10)
+	local loopStroke = Instance.new("UIStroke", loopBtn)
+	loopStroke.Thickness = 1
+	loopStroke.Color = Color3.fromRGB(120,90,250)
+
+	loopBtn.MouseButton1Click:Connect(function()
+		looping = not looping
+		loopBtn.Text = looping and "Loop: ON" or "Loop: OFF"
+		loopBtn.BackgroundColor3 = looping and Color3.fromRGB(80,200,80) or Color3.fromRGB(70,70,90)
+		if looping then
+			task.spawn(function()
+				while looping do
+					local success, err = pcall(spawnOnce)
+					if not success then warn("Spawn error: "..tostring(err)) end
+					task.wait(0.25)
+				end
+			end)
+		end
+	end)
+
+	-- SPAWN button
+	local spawnBtn = Instance.new("TextButton")
+	spawnBtn.Parent = main
+	spawnBtn.Size = UDim2.new(0.42,0,0,35)
+	spawnBtn.Position = UDim2.new(0.53,0,0,195)
+	spawnBtn.BackgroundColor3 = Color3.fromRGB(120,90,250)
+	spawnBtn.Text = "SPAWN"
+	spawnBtn.Font = Enum.Font.GothamBold
+	spawnBtn.TextSize = 14
+	spawnBtn.TextColor3 = Color3.new(1,1,1)
+	Instance.new("UICorner", spawnBtn).CornerRadius = UDim.new(0,10)
+	local spawnStroke = Instance.new("UIStroke", spawnBtn)
+	spawnStroke.Thickness = 1
+	spawnStroke.Color = Color3.fromRGB(80,200,80)
+	spawnBtn.MouseButton1Click:Connect(spawnOnce)
+
+	-- Particle effects on buttons
+	for _, btn in pairs({spawnBtn, loopBtn}) do
+		for i=1,5 do
+			local p = Instance.new("Frame")
+			p.Size = UDim2.new(0,4,0,4)
+			p.BackgroundColor3 = Color3.fromRGB(255,255,255)
+			p.BackgroundTransparency = 0.5
+			Instance.new("UICorner", p).CornerRadius = UDim.new(0,2)
+			p.Position = UDim2.new(math.random(),0,math.random(),0)
+			p.Parent = btn
+			TweenService:Create(p, TweenInfo.new(1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, -1, true), {Position=UDim2.new(math.random(),0,math.random(),0)}):Play()
+		end
+	end
+
+	-- Made by RAUSENIA
+	local credit = Instance.new("TextLabel")
+	credit.Parent = main
+	credit.Size = UDim2.new(1,-20,0,20)
+	credit.Position = UDim2.new(0,10,1,-30)
+	credit.BackgroundTransparency = 1
+	credit.Text = "Made by RAUSENIA"
+	credit.Font = Enum.Font.GothamBold
+	credit.TextSize = 14
+	credit.TextColor3 = Color3.fromRGB(255,255,255)
+	credit.TextStrokeTransparency = 0.7
+	credit.TextXAlignment = Enum.TextXAlignment.Right
+
+	-- Rainbow glow for credit
+	spawn(function()
+		local h=0
+		while true do
+			h = (h + 1) % 360
+			credit.TextColor3 = Color3.fromHSV(h/360,0.8,1)
+			wait(0.02)
+		end
+	end)
+
+	-- GUI open sound
+	local openSound = Instance.new("Sound")
+	openSound.SoundId = "rbxassetid://911882075" -- soft pop sound
+	openSound.Volume = 0.5
+	openSound.Parent = main
+	openSound:Play()
+end
+
+toggleBtn.MouseButton1Click:Connect(function()
+	if not opened then
+		if not brainrotGui then createBrainrotGui() end
+		for _,v in ipairs(brainrotGui:GetChildren()) do v.Visible=true end
+		opened = true
+	else
+		if brainrotGui then
+			for _,v in ipairs(brainrotGui:GetChildren()) do v.Visible=false end
+		end
+		opened = false
+	end
+end)
